@@ -1,0 +1,493 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Золотой Кубок — Футбольный турнир</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-start: #4a0e17;
+      --bg-mid: #8e1b17;
+      --bg-end: #c8620c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      color: #ffffff;
+      background: linear-gradient(150deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+
+    .glass-panel {
+      background: rgba(28, 7, 10, 0.46);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 224, 178, 0.22);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .glass-box {
+      background: rgba(15, 4, 6, 0.45);
+      border: 1px solid rgba(255, 224, 178, 0.16);
+      border-radius: 16px;
+    }
+
+    .pill-input {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1.5px solid rgba(255, 224, 178, 0.25);
+      border-radius: 9999px;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .pill-input:focus {
+      border-color: #fbbf24;
+      background: rgba(255, 255, 255, 0.19);
+    }
+
+    .pill-input::placeholder {
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    select.pill-input option {
+      background: #220b0e;
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1000;
+      font-weight: 800;
+      border-radius: 9999px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 224, 178, 0.2);
+      color: #ffffff;
+      border-radius: 9999px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1000;
+      border-color: #fef08a;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.38);
+    }
+
+    .team-emblem-sm {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .bracket-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: stretch;
+    }
+
+    .bracket-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 12px;
+      min-width: 235px;
+      flex: 1 0 235px;
+    }
+
+    .bracket-card {
+      background: rgba(18, 5, 7, 0.56);
+      border: 1px solid rgba(255, 224, 178, 0.22);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .bracket-score {
+      width: 34px;
+      height: 24px;
+      text-align: center;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .bracket-score:focus {
+      border-color: #fbbf24;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    #toastNotice {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(20, 8, 10, 0.95);
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 9999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toastNotice.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="pb-14">
+  <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">
+
+    <!-- ШАПКА ТУРНИРА -->
+    <header class="text-center mb-5">
+      <h1 id="siteTitle" class="text-3xl sm:text-5xl font-black tracking-tight text-amber-300 drop-shadow mb-1.5">
+        Золотой Кубок
+      </h1>
+      <p class="text-sm sm:text-base text-white/90 font-medium mb-3">
+        Создатель турнира: <span id="siteCreator" class="font-bold text-white">Абду</span>
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-3.5">
+        <span id="badgeActiveTournament" class="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-white/20">
+          🇪🇸 Ла Лига
+        </span>
+        <span id="badgeTeamCount" class="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-white/20">
+          Команд: 6
+        </span>
+        <span id="badgeMatchCount" class="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-white/20">
+          Матчей: 7
+        </span>
+      </div>
+
+      <div class="glass-panel px-4 py-3 max-w-xl mx-auto">
+        <p id="siteBanner" class="text-xs sm:text-base font-extrabold text-amber-100 leading-snug">
+          Главный турнир сезона • Финал уже в это воскресенье
+        </p>
+      </div>
+    </header>
+
+    <!-- НАВИГАЦИЯ -->
+    <nav aria-label="Разделы турнира" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 sm:justify-center">
+      <button type="button" id="nav-standings" data-tab="standings" class="nav-btn active px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Таблица
+      </button>
+      <button type="button" id="nav-matches" data-tab="matches" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Матчи
+      </button>
+      <button type="button" id="nav-scorers" data-tab="scorers" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Бомбардиры
+      </button>
+      <button type="button" id="nav-teams" data-tab="teams" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Команды
+      </button>
+      <button type="button" id="nav-news" data-tab="news" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Новости
+      </button>
+      <button type="button" id="nav-league" data-tab="league" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Лига
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: ТАБЛИЦА / ГРУППЫ + СЕТКА ПЛЕЙ-ОФФ -->
+    <section id="view-standings" class="space-y-6">
+      <!-- Режим обычной лиги -->
+      <div id="standardLeagueView">
+        <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+          <h2 id="standardStandingsTitle" class="text-xl sm:text-2xl font-black text-amber-300">Турнирная таблица</h2>
+          <span class="text-[11px] font-semibold text-white/80 bg-black/30 px-2.5 py-1 rounded-full">В=3 · Н=1 · П=0</span>
+        </div>
+
+        <div class="glass-panel overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/15 text-amber-300 text-[11px] sm:text-xs uppercase tracking-wider bg-black/25">
+                  <th class="py-2.5 pl-3 pr-1.5 w-9 text-center">#</th>
+                  <th class="py-2.5 px-2">Команда</th>
+                  <th class="py-2.5 px-1.5 text-center">И</th>
+                  <th class="py-2.5 px-1.5 text-center">В</th>
+                  <th class="py-2.5 px-1.5 text-center">Н</th>
+                  <th class="py-2.5 px-1.5 text-center">П</th>
+                  <th class="py-2.5 px-1.5 text-center">Мячи</th>
+                  <th class="py-2.5 pl-1.5 pr-3 text-center">О</th>
+                </tr>
+              </thead>
+              <tbody id="standardStandingsBody" class="divide-y divide-white/10 text-xs sm:text-sm font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Режим Группы + Сетка плей-офф (Лига чемпионов / Чемпионат мира) -->
+      <div id="knockoutGroupsView" class="hidden space-y-7">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+            <div>
+              <h2 id="groupsStageHeading" class="text-xl sm:text-2xl font-black text-amber-300">Групповой этап</h2>
+              <p class="text-xs text-white/75">Компактные группы без лимита команд — добавляйте сколько угодно</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnSimulateGroups" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+                🎲 Сыграть тур групп
+              </button>
+              <button type="button" id="btnSeedBracket" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+                ⚡ В сетку из групп
+              </button>
+            </div>
+          </div>
+
+          <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-amber-300">Сетка плей-офф</h2>
+              <p class="text-xs text-white/75">Меняйте счёт — победители автоматически проходят в следующий раунд</p>
+            </div>
+            <button type="button" id="btnOpenRiggedModal" class="btn-gold px-4 py-2 text-xs cursor-pointer">
+              🎰 Подкрутка пар
+            </button>
+          </div>
+
+          <div class="glass-panel p-3 sm:p-4">
+            <div id="bracketContainer" class="bracket-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: МАТЧИ -->
+    <section id="view-matches" class="hidden space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300">Матчи</h2>
+        <button type="button" id="btnToggleMatchForm" class="btn-gold px-4 py-2 text-xs sm:text-sm cursor-pointer">
+          + Добавить матч
+        </button>
+      </div>
+
+      <form id="addMatchForm" class="hidden glass-panel p-4 sm:p-5 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Этап / Тип</label>
+            <select id="matchStageInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold">
+              <option value="Лига">Лига</option>
+              <option value="Группа">Группа</option>
+              <option value="Плей-офф">Плей-офф</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Дата</label>
+            <input type="text" id="matchDateInput" value="Сегодня" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-11 gap-2.5 items-end">
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Команда 1</label>
+            <select id="matchTeam1Input" class="pill-input w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></select>
+          </div>
+          <div class="sm:col-span-3 flex items-center justify-center gap-2 pb-0.5">
+            <input type="number" id="matchScore1Input" min="0" max="99" value="2" class="pill-input w-14 py-2 text-center text-sm font-black" required />
+            <span class="font-black text-amber-300">:</span>
+            <input type="number" id="matchScore2Input" min="0" max="99" value="1" class="pill-input w-14 py-2 text-center text-sm font-black" required />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Команда 2</label>
+            <select id="matchTeam2Input" class="pill-input w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Бомбардиры (например: Карим x2, Али)</label>
+          <input type="text" id="matchScorersInput" placeholder="Необязательно" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm" />
+        </div>
+
+        <button type="submit" class="btn-gold w-full py-2.5 text-sm cursor-pointer">
+          Сохранить матч
+        </button>
+      </form>
+
+      <div id="matchesContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ВКЛАДКА 3: БОМБАРДИРЫ -->
+    <section id="view-scorers" class="hidden space-y-4">
+      <h2 class="text-xl sm:text-2xl font-black text-amber-300 px-1">Топ-10 бомбардиров</h2>
+      <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/15 text-amber-300 text-[11px] sm:text-xs uppercase tracking-wider bg-black/25">
+                <th class="py-2.5 pl-3 pr-1.5 w-9 text-center">#</th>
+                <th class="py-2.5 px-2">Игрок</th>
+                <th class="py-2.5 px-2">Команда</th>
+                <th class="py-2.5 px-2 text-center">Голы</th>
+                <th class="py-2.5 pl-2 pr-3 text-right">Матчи</th>
+              </tr>
+            </thead>
+            <tbody id="scorersTableBody" class="divide-y divide-white/10 text-xs sm:text-sm font-semibold"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: КОМАНДЫ -->
+    <section id="view-teams" class="hidden space-y-4">
+      <h2 id="teamsTitle" class="text-xl sm:text-2xl font-black text-amber-300 px-1">Команды (6)</h2>
+
+      <div class="glass-panel p-4">
+        <div class="flex gap-2">
+          <input type="text" id="newTeamInput" placeholder="Название новой команды..." class="pill-input flex-1 px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+          <button type="button" id="btnAddTeam" class="btn-gold px-5 py-2.5 text-xs sm:text-sm cursor-pointer shrink-0">
+            Добавить
+          </button>
+        </div>
+        <p class="text-[11px] text-white/75 mt-2 ml-2">
+          Нажмите на эмблему команды, чтобы загрузить своё фото логотипа с устройства. Количество команд не ограничено.
+        </p>
+      </div>
+
+      <input type="file" id="teamLogoInput" accept="image/*" class="hidden" />
+      <div id="teamsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- ВКЛАДКА 5: НОВОСТИ -->
+    <section id="view-news" class="hidden space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300">Новости турнира</h2>
+        <button type="button" id="btnToggleNewsForm" class="btn-gold px-4 py-2 text-xs sm:text-sm cursor-pointer">
+          + Опубликовать
+        </button>
+      </div>
+
+      <form id="addNewsForm" class="hidden glass-panel p-4 space-y-3">
+        <textarea id="newsTextInput" rows="3" placeholder="Введите текст новости..." class="w-full rounded-2xl bg-white/12 border border-white/25 p-3.5 text-white placeholder-white/60 outline-none focus:border-amber-300 text-xs sm:text-sm" required></textarea>
+        <button type="submit" class="btn-gold w-full py-2.5 text-sm cursor-pointer">
+          Опубликовать новость
+        </button>
+      </form>
+
+      <div id="newsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ВКЛАДКА 6: ЛИГА -->
+    <section id="view-league" class="hidden space-y-5">
+      <div class="px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300">Лига и турниры</h2>
+        <p class="text-xs text-white/80 mt-1">
+          Лига чемпионов и Чемпионат мира автоматически открывают группы и сетку плей-офф, остальные лиги — таблицу.
+        </p>
+      </div>
+
+      <!-- Создание новой лиги или турнира -->
+      <div class="glass-panel p-4 space-y-3">
+        <div class="text-xs sm:text-sm font-extrabold text-amber-300">Создать новую лигу или турнир</div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input type="text" id="customLeagueName" placeholder="Название лиги или кубка..." class="pill-input sm:col-span-5 px-4 py-2 text-xs sm:text-sm font-semibold" />
+          <input type="text" id="customLeagueIcon" value="🏆" maxlength="4" class="pill-input sm:col-span-2 px-3 py-2 text-center text-xs sm:text-sm font-bold" />
+          <select id="customLeagueFormat" class="pill-input sm:col-span-3 px-3 py-2 text-xs sm:text-sm font-bold">
+            <option value="league">Формат: Таблица</option>
+            <option value="knockout_groups">Формат: Группы + Сетка</option>
+          </select>
+          <button type="button" id="btnCreateLeague" class="btn-gold sm:col-span-2 py-2 px-3 text-xs sm:text-sm cursor-pointer">
+            Добавить
+          </button>
+        </div>
+      </div>
+
+      <!-- Полный список всех лиг и турниров -->
+      <div class="glass-panel p-4 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs sm:text-sm font-extrabold text-amber-300">Все лиги и турниры</span>
+          <span id="allLeaguesCounter" class="text-xs font-bold text-white/75">14</span>
+        </div>
+        <div id="leaguesListContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Настройки турнира -->
+      <div class="glass-panel p-4 sm:p-5 space-y-3.5">
+        <div class="text-sm font-extrabold text-amber-300">Настройки турнира</div>
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Название турнира</label>
+          <input type="text" id="settingTitleInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Создатель турнира</label>
+          <input type="text" id="settingCreatorInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Рекламный баннер</label>
+          <input type="text" id="settingBannerInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" id="btnSaveSettings" class="btn-gold flex-1 py-2.5 px-4 text-xs sm:text-sm cursor-pointer">
+            Сохранить
+          </button>
+          <button type="button" id="btnResetDemo" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+            Сбросить демо-данные
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДРУТКА ПАР ПЛЕЙ-ОФФ -->
+  <div id="riggedModal" class="hidden
